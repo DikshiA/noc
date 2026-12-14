@@ -1,26 +1,14 @@
 {
-  "name": "noc",
+  "name": "noc-night-shift",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "type": "module",
+  "description": "Streaming KPI pipeline, incident + sleeping-cell detection and handover console",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "ingest": "node scripts/ingest.js",
+    "late": "node scripts/late.js",
+    "bench": "node scripts/bench.js",
+    "test": "node --test",
+    "start": "node src/server.js"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "devDependencies": {
-    "@types/node": "^26.6.12",
-    "tsx": "^4.23.16",
-    "typescript": "^7.0.2",
-    "vitest": "^5.1.2"
-  },
-  "allowScripts": {
-    "esbuild@0.28.2": true
-  },
-  "dependencies": {
-    "@fastify/static": "^11.0.0",
-    "fastify": "^5.12.9"
-  }
+  "engines": { "node": ">=20" }
 }

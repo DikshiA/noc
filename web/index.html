@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night shift handover</title>
+<style>
+:root{--bg:#0b0f17;--panel:#121826;--panel2:#171e2e;--ink:#e8edf6;--mut:#8f9bb3;--line:#253047;
+--acc:#5b8cff;--red:#f85149;--blue:#388bfd;--amber:#d29922;--violet:#b392f0;--green:#3fb950}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 10% -10%,#16233f 0,transparent 60%),var(--bg);color:var(--ink);
+font:14px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 28px;
+background:#0b0f17cc;backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 12px var(--green)}
+h1{font-size:18px;margin:0;letter-spacing:.2px}
+.sub{color:var(--mut);font-size:12px}
+.sp{flex:1}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{background:none;border:0;color:var(--mut);padding:6px 12px;border-radius:7px;cursor:pointer;font:inherit;font-size:13px}
+.seg button.on{background:var(--acc);color:#fff}
+.ref{font:12px ui-monospace,Consolas,monospace;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+main{max-width:1280px;margin:0 auto;padding:24px 28px 60px;display:grid;gap:20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+.kpi{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden}
+.kpi:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--c,var(--acc))}
+.kpi .k{font-size:26px;font-weight:700;letter-spacing:-.5px}
+.kpi .l{color:var(--mut);font-size:12px;margin-top:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel h2{margin:0 0 4px;font-size:15px}
+.panel .hint{color:var(--mut);font-size:12px;margin-bottom:12px}
+.worst{display:grid;gap:10px}
+.w{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;background:var(--panel2);border:1px solid var(--line);border-radius:10px}
+.w b{font-size:14px}
+.badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap}
+.b-un{background:#f851491f;color:#ff8a84;border:1px solid #f8514955}
+.b-pl{background:#388bfd1f;color:#79b8ff;border:1px solid #388bfd55}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
+.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid #ffffff22}
+.scroll{overflow:auto;max-height:540px;border:1px solid var(--line);border-radius:10px;background:#05080e}
+#hm{display:block;cursor:crosshair}
+.tablewrap{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%}
+th{position:sticky;top:0;background:var(--panel2);color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.6px;text-align:left;padding:9px 12px}
+td{padding:9px 12px;border-top:1px solid var(--line);font-size:13px;vertical-align:top}
+tr.inc{cursor:pointer}
+tr.inc:hover{background:#1a2338}
+tr.inc.sel{background:#22304f}
+td small{color:var(--mut)}
+.sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.sc{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px}
+.sc .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.sc .id{font-weight:700;font-size:15px}
+.conf{font-size:11px;color:var(--violet);border:1px solid #b392f055;background:#b392f01a;border-radius:999px;padding:2px 9px}
+.sc p{margin:8px 0 0;color:var(--mut);font-size:12px}
+.key{display:flex;gap:12px;font-size:11px;color:var(--mut);margin-top:4px}
+.key i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px;border-radius:2px}
+.dq{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.dq div{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.dq b{display:block;font-size:18px}
+.dq span{color:var(--mut);font-size:12px}
+.note{margin-top:12px;padding:10px 12px;border-radius:10px;background:#d299221a;border:1px solid #d2992255;color:#e3b341;font-size:12.5px}
+#tip{position:fixed;background:#000d;border:1px solid var(--line);padding:5px 9px;border-radius:8px;pointer-events:none;display:none;font-size:12px;z-index:9}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="dot"></span><div><h1>Night shift handover</h1><div class="sub">480 cells · 48 h · 5-minute intervals</div></div></div>
+  <div class="sp"></div>
+  <div class="seg" id="seg">
+    <button data-s="after" class="on">After change request</button>
+    <button data-s="before">Original feed</button>
+  </div>
+  <span class="ref" id="ref"></span>
+</header>
+<main>
+  <section class="cards" id="cards"></section>
+  <section class="panel"><h2>What broke</h2><div class="hint" id="whint"></div><div class="worst" id="worst"></div></section>
+  <section class="panel">
+    <h2>Network over time</h2>
+    <div class="hint">Each row is a cell (grouped by site), each column a 5-minute interval. Times are IST. Click an incident below to outline it here.</div>
+    <div class="legend" id="legend"></div>
+    <div class="scroll"><canvas id="hm"></canvas></div>
+  </section>
+  <section class="panel"><h2>Incidents</h2><div class="hint" id="ihint"></div><div class="tablewrap"><table id="inc"></table></div></section>
+  <section class="panel"><h2>Sleeping-cell suspects</h2><div class="hint">Reports itself available, but serves nobody where it is normally busy.</div><div class="sl" id="sl"></div></section>
+  <section class="panel"><h2>Data-quality ledger</h2><div class="dq" id="dq"></div><div class="note" id="note"></div></section>
+</main>
+<div id="tip"></div>
+<script>
+const COL=['#1f6b45','#3a4150','#d29922','#f85149','#388bfd','#b392f0','#0d1117'];
+const S=2,RH=2,TOP=22,LEFT=0;
+let cur={heat:null},hl=null,stage='after';
+const $=id=>document.getElementById(id);
+const j=async p=>(await fetch(p+(p.includes('?')?'&':'?')+'stage='+stage)).json();
+const hm=$('hm'),ctx=hm.getContext('2d');
+const ist=ts=>new Date(Date.parse(ts)+19800000).toISOString().slice(5,16).replace('T',' ');
+const FEED=Date.parse('2026-12-07T00:00:00Z');
+
+function draw(){
+  const rows=cur.heat.rows;
+  hm.width=576*S;hm.height=TOP+rows.length*RH;
+  ctx.fillStyle='#05080e';ctx.fillRect(0,0,hm.width,hm.height);
+  ctx.font='10px system-ui';ctx.fillStyle='#8f9bb3';ctx.textBaseline='middle';
+  for(let x=0;x<576;x+=36){ // every 3 h
+    const t=new Date(FEED+x*300000+19800000);
+    const hh=String(t.getUTCHours()).padStart(2,'0')+':'+String(t.getUTCMinutes()).padStart(2,'0');
+    const lbl=(t.getUTCHours()===0&&t.getUTCMinutes()===0)?t.toISOString().slice(5,10)+' '+hh:hh;
+    ctx.fillText(lbl,x*S+2,TOP/2);
+    ctx.fillStyle='#253047';ctx.fillRect(x*S,TOP-4,1,4);ctx.fillStyle='#8f9bb3';
+  }
+  rows.forEach((r,y)=>{for(let x=0;x<576;x++){ctx.fillStyle=COL[+r[x]];ctx.fillRect(x*S,TOP+y*RH,S,RH)}});
+  ctx.strokeStyle='#ffffff55';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(288*S,TOP);ctx.lineTo(288*S,hm.height);ctx.stroke();
+  if(hl){
+    const ys=hl.cells.map(c=>cur.heat.cells.findIndex(k=>k.id===c));
+    const y0=Math.min(...ys),y1=Math.max(...ys);
+    ctx.strokeStyle='#ffffff';ctx.lineWidth=2;
+    ctx.strokeRect(hl.start*S-5,TOP+y0*RH-5,(hl.end-hl.start+1)*S+10,(y1-y0+1)*RH+10);
+  }
+}
+hm.onmousemove=e=>{
+  const r=hm.getBoundingClientRect(),x=Math.floor((e.clientX-r.left)/S),y=Math.floor((e.clientY-r.top-TOP)/RH);
+  const c=cur.heat.cells[y];const t=$('tip');
+  if(!c||x<0||x>=576){t.style.display='none';return}
+  t.style.display='block';t.style.left=e.clientX+14+'px';t.style.top=e.clientY+14+'px';
+  t.textContent=c.id+' ('+c.vendor+') · '+ist(new Date(FEED+x*300000).toISOString())+' IST · '+cur.heat.legend[+cur.heat.rows[y][x]];
+};
+hm.onmouseleave=()=>$('tip').style.display='none';
+
+function spark(s){
+  const a=s.yesterday,b=s.today,m=Math.max(...a,...b,1e-9),W=320,H=74;
+  const pts=v=>v.map((y,i)=>(i/(v.length-1)*W).toFixed(1)+','+(H-2-y/m*(H-6)).toFixed(1)).join(' ');
+  return '<svg width="100%" viewBox="0 0 '+W+' '+(H+14)+'">'
+   +'<polygon points="0,'+H+' '+pts(a)+' '+W+','+H+'" fill="#8f9bb322"/>'
+   +'<polyline fill="none" stroke="#8f9bb3" stroke-width="1.4" points="'+pts(a)+'"/>'
+   +'<polyline fill="none" stroke="#f85149" stroke-width="1.8" points="'+pts(b)+'"/>'
+   +'<text x="0" y="'+(H+11)+'" fill="#8f9bb3" font-size="9">00:00 UTC</text>'
+   +'<text x="'+(W/2)+'" y="'+(H+11)+'" fill="#8f9bb3" font-size="9" text-anchor="middle">12:00</text>'
+   +'<text x="'+W+'" y="'+(H+11)+'" fill="#8f9bb3" font-size="9" text-anchor="end">24:00</text></svg>';
+}
+
+async function load(){
+  const [o,inc,sl,dq,heat]=await Promise.all([j('/api/overview'),j('/api/incidents'),j('/api/sleeping'),j('/api/quality'),j('/api/heatmap')]);
+  cur.heat=heat;hl=null;
+  $('ref').textContent='handover_ref '+o.handover_ref;
+  const a=o.answers;
+  const kp=[[a.total_traffic_gb.toLocaleString(),'GB carried in 48 h','#5b8cff'],
+    [o.incidents.unplanned,'Unplanned incidents','#f85149'],
+    [o.incidents.planned,'Planned incidents','#388bfd'],
+    [a.sleeping_cells.length,'Sleeping-cell suspects','#b392f0'],
+    [a.mean_prb_pct+'%','Mean PRB utilisation','#d29922'],
+    [a.clean_readings.toLocaleString(),'Clean readings','#3fb950']];
+  $('cards').innerHTML=kp.map(([k,l,c])=>'<div class="kpi" style="--c:'+c+'"><div class="k">'+k+'</div><div class="l">'+l+'</div></div>').join('');
+  $('whint').textContent='Largest unplanned incidents by cells affected and duration. Rule: '+o.minDownRun+' or more down intervals in a row.';
+  $('worst').innerHTML=o.worst.map(w=>'<div class="w"><span class="badge b-un">unplanned</span><div><b>'+w.site+'</b> · '+w.cells.length+' cell(s) · '+(w.intervals*5)+' min · '+ist(w.startTs)+' to '+ist(w.endTs)+' IST<br><small style="color:#8f9bb3">'+w.why+'</small></div></div>').join('')||'<div class="hint">None</div>';
+  $('legend').innerHTML=heat.legend.map((l,i)=>'<span><i style="background:'+COL[i]+'"></i>'+l+'</span>').join('');
+  $('ihint').textContent=o.incidents.total+' incidents: '+o.incidents.unplanned+' unplanned, '+o.incidents.planned+' planned. Click a row to find it on the map.';
+  $('inc').innerHTML='<tr><th>ID</th><th>Site</th><th>Cells</th><th>Start (IST)</th><th>Length</th><th>Type</th><th>Why</th></tr>'
+   +inc.incidents.map((i,k)=>'<tr class="inc" data-k="'+k+'"><td>'+i.id+'</td><td><b>'+i.site+'</b></td><td>'+i.cells.join(', ')+'</td><td>'+ist(i.startTs)+'</td><td>'+(i.intervals*5)+' min</td><td><span class="badge '+(i.planned?'b-pl':'b-un')+'">'+(i.planned?'planned':'unplanned')+'</span></td><td><small>'+i.why+'</small></td></tr>').join('');
+  document.querySelectorAll('tr.inc').forEach(tr=>tr.onclick=()=>{
+    document.querySelectorAll('tr.inc').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');
+    hl=inc.incidents[+tr.dataset.k];draw();
+    const box=hm.parentElement;box.scrollTop=Math.max(0,TOP+cur.heat.cells.findIndex(c=>c.id===hl.cells[0])*RH-200);
+    box.scrollLeft=Math.max(0,hl.start*S-300);box.scrollIntoView({behavior:'smooth',block:'center'});
+  });
+  $('sl').innerHTML=sl.sleeping.map(s=>'<div class="sc"><div class="top"><span class="id">'+s.cell+'</span><span class="conf">confidence '+s.confidence+'</span></div>'
+   +'<small style="color:#8f9bb3">'+s.vendor+' · '+ist(s.startTs)+' to '+ist(s.endTs)+' IST · '+s.hours+' h silent</small>'
+   +spark(s.series)+'<div class="key"><span><i style="background:#8f9bb3"></i>yesterday</span><span><i style="background:#f85149"></i>today</span><span>GB per 5 min</span></div>'
+   +'<p>'+s.why+'</p></div>').join('')||'<div class="hint">None</div>';
+  const l=dq.ledger,item=(v,t)=>'<div><b>'+(v??'-')+'</b><span>'+t+'</span></div>';
+  $('dq').innerHTML=item(l.rowsIn?.toLocaleString(),'rows streamed')+item(l.newRows?.toLocaleString(),'unique readings kept')
+    +item(l.duplicatesResolved?.toLocaleString(),'duplicates resolved (highest ingest_seq won)')
+    +(l.lateRows?item(l.lateRows.filledGap+' / '+l.lateRows.replaced,'late rows: gaps filled / readings replaced'):'');
+  $('note').textContent='Dictionary correction: '+dq.note;
+  draw();
+}
+$('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;stage=b.dataset.s;
+  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x===b));load()};
+load();
+</script>
+</body>
+</html>
