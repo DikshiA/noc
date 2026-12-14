@@ -40,7 +40,7 @@ const routes = {
   '/api/sleeping': (s) => ({ sleeping: s.a.sleepers }),
   '/api/quality': (s) => {
     const m = s.meta.stats || {};
-    return { ledger: { ...m, duplicatesResolved: m.replaced, lateRows: s.meta.late || null },
+    return { ledger: { ...m, duplicatesResolved: (m.replaced || 0) + (m.dropped || 0), lateRows: s.meta.late || null },
       prbScaleByVendor: PRB_SCALE, note: 'Data dictionary says BRAVO sends a 0..1 ratio; the data shows CHARLIE does. CHARLIE is scaled x100.' };
   },
   '/api/heatmap': (s) => ({ cells: cells.map((c) => ({ id: c.id, site: c.site, vendor: c.vendor })), rows: s.heat, legend: ['up', 'missing', 'short down (not an incident)', 'unplanned incident', 'planned incident', 'sleeping', 'decommissioned'] }),

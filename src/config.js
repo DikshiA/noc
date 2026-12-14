@@ -8,7 +8,7 @@ export const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 export const MIN_DOWN_RUN_BEFORE = 2;                    // R5
 export const MIN_DOWN_RUN_AFTER = 3;                     // change request
 // Data dictionary says BRAVO sends a 0..1 ratio. The DATA says CHARLIE does (see README).
-// Scale to a percentage per vendor. `ingest` prints per-vendor min/max so this is checkable.
+// Scale to a percentage per vendor. `npm run ingest` prints the per-vendor max PRB after scaling (all should be <= 100).
 export const PRB_SCALE = { ALPHA: 1, BRAVO: 1, CHARLIE: 100 };
 export const SLEEPING = {
   minRun: 12,            // at least 1 hour of silence
